@@ -153,7 +153,18 @@ async function init() {
         await fs.promises.copyFile(t.path,r.filePath,fs.constants.COPYFILE_EXCL);return true;
       }
       case 'spotifyStatus': return spotify.status();
-      case 'spotifyConnect': return spotify.connect(arg.clientId);
+      case 'spotifyDesktop': {
+        online();
+        try {await shell.openExternal('spotify:collection:tracks');return true}
+        catch {throw Error('Spotify desktop could not be opened. Install Spotify and try again.')}
+      }
+      case 'spotifySetup': online();await shell.openExternal('https://developer.spotify.com/dashboard');return true;
+      case 'spotifyCancel': return spotify.cancel();
+      case 'spotifyConnect': {
+        const profile=await spotify.connect(arg.clientId);
+        if(win&&!win.isDestroyed()){win.show();win.focus()}
+        return profile;
+      }
       case 'spotifyDisconnect': return spotify.disconnect();
       case 'spotifySaved': return spotify.saved();
       case 'spotifyDevices': return spotify.devices();
@@ -238,6 +249,10 @@ async function init() {
     win.webContents.once('did-finish-load',async()=>{
       try {
         await new Promise(r=>setTimeout(r,1800));
+        if(process.env.VYBE_SMOKE_PAGE==='spotify') {
+          await win.webContents.executeJavaScript("Array.from(document.querySelectorAll('.nav-item')).find(b=>b.textContent.trim()==='Spotify')?.click()");
+          await new Promise(r=>setTimeout(r,400));
+        }
         const info=await win.webContents.executeJavaScript("({title:document.title,body:document.body.innerText.slice(0,700),bridge:!!window.vybe})");
         const shot=await win.webContents.capturePage();fs.writeFileSync(process.env.VYBE_SMOKE,shot.toPNG());
         console.log('VYBE_SMOKE',JSON.stringify(info));

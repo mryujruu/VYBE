@@ -1,13 +1,13 @@
 # VYBE
 
-Current version 0.2.1
+Current version 0.3.0
 
 Copyright © 2026 mryujruu. All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md) for scope and third-party rights.
 
 ## Music tools
 
 - **Lyrics & Themes** assigns a palette to each local song and edits lyrics. Embedded lyrics and adjacent .lrc files are read during scanning. In online mode, an explicit lookup can find missing lyrics via LRCLIB. Matches and synchronized lyrics are not guaranteed.
-- **Spotify** connects a developer app using PKCE. Register `http://127.0.0.1:8888/callback` as its redirect URI, enter the public Client ID, switch to online mode, and connect. The app can display saved tracks and request playback on a supported Spotify device. Spotify access rules apply. No Spotify audio is downloaded.
+- **Spotify** can open the installed Spotify desktop app using its existing sign-in. To access saved tracks inside VYBE, choose Continue with Spotify and configure a developer Client ID once. Register `http://127.0.0.1:8888/callback` as its redirect URI. Spotify handles sign-in, consent and 2FA in the browser. The app can request playback on a supported Spotify device. Spotify access rules apply. No Spotify audio is downloaded.
 - **Install** imports validated .vybetheme packages offline or from raw GitHub/Gist HTTPS URLs online. It does not execute code.
 - **Download local copy** in Now Playing and the track menu copies an indexed local file to a location you choose. Only export files you have permission to copy.
 
@@ -17,9 +17,9 @@ VYBE is a local-first Windows music desktop application. It indexes folders in S
 
 ## Updating
 
-In VYBE, open **Settings Studio → Updates**, switch to Online, and enter a fine-grained GitHub token with read access to this private repository. The token is encrypted using Windows secure storage. Choose **Check for updates**, then download the verified installer and select **Open installer**. Installation requires your approval. Tokens are never included in backups.
+In VYBE, open **Settings Studio → Updates**, switch to Online, and optionally enter a GitHub token. Public releases do not require one. Stored tokens are encrypted using Windows secure storage. Choose **Check for updates**, then download the verified installer and select **Open installer**. Installation requires your approval. Tokens are never included in backups.
 
-For a source checkout, set `GITHUB_TOKEN` or `GH_TOKEN` in your terminal session and run `npm run update`. This checks the latest stable release and downloads a verified installer to `.vybe-updates` when a newer version is available. Use `npm run update -- --check` to check only, or `npm run update -- --install` to also launch the installer on Windows. The command does not update source files.
+For a source checkout, optionally set `GITHUB_TOKEN` or `GH_TOKEN` in your terminal session and run `npm run update`. This checks the latest stable release and downloads a verified installer to `.vybe-updates` when a newer version is available. Use `npm run update -- --check` to check only, or `npm run update -- --install` to also launch the installer on Windows. The command does not update source files.
 
 Checksums detect corrupted or mismatched downloads. The installer is unsigned, so checksums do not establish publisher identity.
 

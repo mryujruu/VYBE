@@ -12,9 +12,13 @@ export function sameState(a,b) {
   if(typeof a!=='string'||typeof b!=='string')return false;
   const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);
 }
+export function authorizeUrl(clientId,pkce) {
+  const q=new URLSearchParams({client_id:clientId,response_type:'code',redirect_uri:redirectUri,state:pkce.state,code_challenge_method:'S256',code_challenge:pkce.challenge,show_dialog:'false',scope:'user-read-private user-library-read user-read-playback-state user-modify-playback-state'});
+  return 'https://accounts.spotify.com/authorize?'+q;
+}
 export function createSpotify({dataDir,safeStorage,openExternal,isOnline}) {
   const file=path.join(dataDir,'spotify-session.bin');
-  let session=null, pending=false, refreshing=null;
+  let session=null, pending=false, refreshing=null, cancelPending=null;
   const online=()=>{if(!isOnline())throw Error('Switch to online mode in Settings first')};
   async function load(){
     if(session)return session;
@@ -54,19 +58,19 @@ export function createSpotify({dataDir,safeStorage,openExternal,isOnline}) {
     pending=true;const pkce=makePkce();let server,timer;
     try {
       const code=await new Promise((resolve,reject)=>{
+        cancelPending=()=>reject(Error('Spotify sign-in cancelled'));
         server=createServer((req,res)=>{
           const u=new URL(req.url,redirectUri);
           if(req.method!=='GET'||u.pathname!=='/callback'){res.writeHead(404).end();return}
           if(!sameState(u.searchParams.get('state'),pkce.state)){res.writeHead(400).end('Invalid state');return}
-          res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'}).end('You can close this window and return to VYBE.');
+          res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'"}).end('<!doctype html><html lang="en"><meta charset="utf-8"><title>Return to VYBE</title><style>body{font:16px system-ui;background:#171b19;color:#e7eee9;max-width:480px;margin:15vh auto;padding:24px}p{color:#acb9b1;line-height:1.5}</style><h1>Return to VYBE</h1><p>Spotify has returned to VYBE. You can close this tab and continue in the desktop app.</p></html>');
           if(u.searchParams.get('error'))reject(Error('Spotify authorization was denied'));
           else if(u.searchParams.get('code'))resolve(u.searchParams.get('code'));
           else reject(Error('Missing authorization code'));
         });
         server.on('error',reject);
         server.listen(8888,'127.0.0.1',()=>{
-          const q=new URLSearchParams({client_id:clientId,response_type:'code',redirect_uri:redirectUri,state:pkce.state,code_challenge_method:'S256',code_challenge:pkce.challenge,scope:'user-read-private user-library-read user-read-playback-state user-modify-playback-state'});
-          openExternal('https://accounts.spotify.com/authorize?'+q).catch(reject);
+          openExternal(authorizeUrl(clientId,pkce)).catch(reject);
         });
         timer=setTimeout(()=>reject(Error('Spotify sign-in timed out')),180000);
       });
@@ -75,10 +79,11 @@ export function createSpotify({dataDir,safeStorage,openExternal,isOnline}) {
       const profile=await api('/me');
       await save({...session,profile:{id:profile.id,name:profile.display_name||profile.id}});
       return session.profile;
-    } finally {clearTimeout(timer);server?.close();pending=false}
+    } finally {clearTimeout(timer);server?.close();pending=false;cancelPending=null}
   }
   return {
     connect,
+    cancel(){cancelPending?.();return true},
     async status(){const s=await load();return {connected:!!s?.refresh_token,profile:s?.profile||null}},
     async disconnect(){session=null;await fs.rm(file,{force:true});return true},
     async saved(){const d=await api('/me/tracks?limit=50');return (d.items||[]).map(x=>x.track).filter(Boolean).map(t=>({id:t.id,uri:t.uri,title:t.name,artist:(t.artists||[]).map(a=>a.name).join(', '),url:t.external_urls?.spotify})).filter(t=>t.id)},

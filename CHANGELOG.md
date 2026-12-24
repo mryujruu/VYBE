@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Redesigned the desktop surfaces, home screen, default palette and application icon.
+- Added a direct handoff to the installed Spotify desktop app.
+- Simplified Spotify connection setup and reused the browser session when available. Spotify retains control of consent and 2FA.
+
 ## 0.2.1
 
 - Use stable, GitHub-safe release asset names so update downloads match the checksum manifest.

@@ -1,5 +1,6 @@
 import { HOME, NAV, type Theme, type Preferences } from './types';
-const base:Theme = {name:'Midnight',bg:'#111119',panel:'#191923',sidebar:'#15151e',card:'#20202d',accent:'#ad99ff',text:'#f3f0fa',muted:'#a29eb5',border:'#30303f',radius:16,blur:16,spacing:16};
+const midnight:Theme = {name:'Midnight',bg:'#111119',panel:'#191923',sidebar:'#15151e',card:'#20202d',accent:'#ad99ff',text:'#f3f0fa',muted:'#a29eb5',border:'#30303f',radius:16,blur:16,spacing:16};
+const base:Theme = {name:'Graphite',bg:'#151817',panel:'#1b1f1d',sidebar:'#181b19',card:'#232825',accent:'#a4dfb8',text:'#e9eee9',muted:'#a3ada5',border:'#303731',radius:10,blur:8,spacing:16};
 const variants:Record<string,Partial<Theme>> = {
   'OLED Black':{bg:'#000000',panel:'#090909',sidebar:'#050505',card:'#151515',accent:'#b9a2ff',border:'#262626'},
   AMOLED:{bg:'#000000',panel:'#080910',sidebar:'#03040b',card:'#111329',accent:'#53ddf5',border:'#252943'},
@@ -19,13 +20,22 @@ const variants:Record<string,Partial<Theme>> = {
   Forest:{bg:'#101d18',panel:'#182c22',sidebar:'#13231b',card:'#243b2d',accent:'#90dba0',border:'#344d3c'},
   'Lavender Dream':{bg:'#211b30',panel:'#302641',sidebar:'#271e37',card:'#403251',accent:'#d5b4ff',border:'#504160'}
 };
-export const themes:Theme[] = [base,...Object.entries(variants).map(([name,v])=>({...base,...v,name}))];
+export const themes:Theme[] = [base,midnight,...Object.entries(variants).map(([name,v])=>({...midnight,...v,name}))];
 export const defaults:Preferences = {theme:base,mode:'dark',font:'Segoe UI',headingFont:'Segoe UI',fontSize:14,weight:400,letterSpacing:0,lineHeight:1.45,motion:220,reducedMotion:false,sidebarWidth:232,playerHeight:88,density:16,collapsed:false,nav:NAV,hidden:[],homeSections:HOME,presets:[],eq:Array(10).fill(0),preamp:0,balance:0,crossfade:0,speed:1,volume:0.75,visualizer:'Spectrum',sensitivity:1,artworkStyle:'Standard',networkMode:'offline',spotifyClientId:''};
 export function readPreferences(raw:unknown):Preferences {
   if (!raw || typeof raw!=='object') return structuredClone(defaults);
   const p={...structuredClone(defaults),...raw} as Preferences;
   p.theme=validTheme(p.theme) ? p.theme : base;
-  p.nav=Array.isArray(p.nav)?[...p.nav.filter(n=>NAV.includes(n)),...NAV.filter(n=>!p.nav.includes(n))]:NAV;
+  if(Object.keys(midnight).every(k=>p.theme[k as keyof Theme]===midnight[k as keyof Theme]))p.theme=base;
+  if(Array.isArray(p.nav)){
+    const existing=p.nav.filter(n=>NAV.includes(n)),missing=NAV.filter(n=>!existing.includes(n));
+    const settings=existing.indexOf('Settings');
+    if(settings>=0)existing.splice(settings,0,...missing);else existing.push(...missing);
+    if(existing.slice(-4).join('|')==='Settings|Lyrics & Themes|Spotify|Install'){
+      existing.splice(existing.length-4,1);existing.push('Settings');
+    }
+    p.nav=existing;
+  } else p.nav=NAV;
   p.eq=Array.isArray(p.eq)&&p.eq.length===10?p.eq.map(n=>Math.max(-12,Math.min(12,Number(n)||0))):Array(10).fill(0);
   return p;
 }

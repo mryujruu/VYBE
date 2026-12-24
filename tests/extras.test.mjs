@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { makePkce, sameState, createSpotify } from '../electron/spotify.mjs';
+import { makePkce, sameState, createSpotify, authorizeUrl, redirectUri } from '../electron/spotify.mjs';
 import { parseThemePackage, validTheme, sidecarLyrics, downloadTheme } from '../electron/extras.mjs';
 
 test('PKCE challenge and state validation',()=>{
@@ -12,6 +12,14 @@ test('PKCE challenge and state validation',()=>{
   assert.equal(createHash('sha256').update(p.verifier).digest('base64url'),p.challenge);
   assert.equal(sameState(p.state,p.state),true);
   assert.equal(sameState(p.state,'wrong'),false);
+});
+test('Spotify authorization reuses the browser session without forcing a dialog',()=>{
+  const p=makePkce(),url=new URL(authorizeUrl('a'.repeat(32),p));
+  assert.equal(url.origin,'https://accounts.spotify.com');
+  assert.equal(url.searchParams.get('show_dialog'),'false');
+  assert.equal(url.searchParams.get('redirect_uri'),redirectUri);
+  assert.equal(url.searchParams.get('code_challenge'),p.challenge);
+  assert.equal(url.searchParams.has('client_secret'),false);
 });
 test('theme packages reject invalid values and remote sources',async()=>{
   const t={name:'Test',bg:'#000000',panel:'#111111',sidebar:'#222222',card:'#333333',accent:'#abcdef',text:'#ffffff',muted:'#aaaaaa',border:'#444444',radius:12,blur:10,spacing:16};

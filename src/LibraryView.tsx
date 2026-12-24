@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowDownWideNarrow, ArrowRight, AudioLines, FolderPlus, Grid2X2, Heart, List, MoreHorizontal, Play, Plus, Search, Shuffle, Sparkles } from 'lucide-react';
-import { Artwork, CollectionCard, HeroArt } from './components';
+import { Artwork, CollectionCard } from './components';
+import { FolderOpen } from 'lucide-react';
 import { formatTime, type Preferences, type Store, type Track } from './types';
 
 export function HomeView({store,prefs,go,addFolder,play}:{store:Store;prefs:Preferences;go:(p:string)=>void;addFolder:()=>void;play:(id:number,ids?:number[])=>void}) {
@@ -9,19 +10,18 @@ export function HomeView({store,prefs,go,addFolder,play}:{store:Store;prefs:Pref
   const counts=[store.tracks.length,albums,artists,store.tracks.filter(t=>t.favorite).length];
   const sections:Record<string,Track[]>={'Continue listening':[...new Map(recent.map(t=>[t.id,t])).values()].slice(0,4),'Recently added':store.tracks.slice(0,4),'Favorites':store.tracks.filter(t=>t.favorite).slice(0,4),'Recommended':first?store.tracks.filter(t=>t.id!==first.id&&((first.genre&&t.genre===first.genre)||(first.artist&&t.artist===first.artist))).slice(0,4):[]};
   return <div className="home-view">
-    <section className="hero">
-      <div className="hero-copy"><div className="eyebrow"><span className="eyebrow-line"/> PERSONAL MUSIC SPACE</div>
-        <h1>{first?'Pick up where you left off.':<>Your sound,<br/><em>in focus.</em></>}</h1>
-        <p>{first?`${first.title} · ${first.artist||'Unknown artist'}`:'A home for your collection. Listen locally and shape the experience to suit you.'}</p>
-        <div className="hero-actions"><button className="primary" onClick={()=>first?play(first.id,recent.map(t=>t.id)):addFolder()}>{first?<Play size={17} fill="currentColor"/>:<FolderPlus size={18}/>} {first?'Resume listening':'Add music folder'}</button>
-          <button className="secondary" onClick={()=>go('Your Library')}>Explore library <ArrowRight size={16}/></button></div>
-      </div><HeroArt/>
+    <div className="view-heading home-heading"><h1>Home</h1><p>Your music library and listening activity.</p></div>
+    <section className="library-welcome">
+      {first?<Artwork track={first} className="resume-art"/>:<div className="welcome-icon"><FolderOpen size={26} strokeWidth={1.5}/></div>}
+      <div className="welcome-copy"><h2>{first?first.title:'Add your music'}</h2>
+        <p>{first?(first.artist||'Unknown artist'):'Choose a folder to index your local audio files.'}</p></div>
+      <button className="primary" onClick={()=>first?play(first.id,recent.map(t=>t.id)):addFolder()}>{first?<Play size={16} fill="currentColor"/>:<FolderPlus size={17}/>} {first?'Resume listening':'Add music folder'}</button>
     </section>
-    <section className="home-section"><div className="section-head"><div><div className="overline">BROWSE COLLECTIONS</div><h2>Your library</h2></div><button className="text-link" onClick={()=>go('Your Library')}>View library <ArrowRight size={15}/></button></div>
+    <section className="home-section"><div className="section-head"><div><h2>Your library</h2></div><button className="text-link" onClick={()=>go('Your Library')}>View library <ArrowRight size={15}/></button></div>
       <div className="collections">{['Songs','Albums','Artists','Favorites'].map((n,i)=><CollectionCard key={n} name={n} count={counts[i]} index={i} onClick={()=>go(n)}/>)}</div>
     </section>
     {prefs.homeSections.filter(n=>n in sections).map(n=><section className="home-section" key={n}>
-      <div className="section-head"><div><div className="overline">{n==='Continue listening'?'LISTENING HISTORY':'YOUR COLLECTION'}</div><h2>{n}</h2></div>
+      <div className="section-head"><div><h2>{n}</h2></div>
         {!!sections[n].length&&<button className="text-link" onClick={()=>go(n==='Continue listening'?'Recently Played':n==='Favorites'?'Favorites':'Songs')}>View all <ArrowRight size={15}/></button>}</div>
       {sections[n].length?<div className="track-cards">{sections[n].map(t=><button className="track-card" key={t.id} onClick={()=>play(t.id,sections[n].map(x=>x.id))}><Artwork track={t}/><strong>{t.title}</strong><small>{t.artist||'Unknown artist'}</small></button>)}</div>:
         <div className="empty-strip"><div className="empty-icon">{n==='Continue listening'?<AudioLines size={23}/>:n==='Favorites'?<Heart size={23}/>:<Sparkles size={23}/>}</div><div><strong>{n==='Continue listening'?'Your listening journey starts here':n==='Recently added'?'No music added yet':n==='Favorites'?'No favorites yet':'Recommendations will appear here'}</strong><p>{n==='Continue listening'?'Tracks you play will be ready to resume here.':n==='Recently added'?'Add a folder to start building your collection.':n==='Favorites'?'Mark tracks with a heart to keep them close.':'Listen to your library to discover related tracks.'}</p></div>

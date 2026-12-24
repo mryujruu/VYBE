@@ -8,16 +8,20 @@ import { HomeView, LibraryView, TrackList } from './LibraryView';
 import { EqualizerView, SettingsView, VisualizerView } from './Studio';
 import { NowPlaying } from './NowPlaying';
 import { defaults, readPreferences, validTheme } from './themes';
-import { InstallView, LyricsThemesView, SpotifyView } from './MusicTools';
+import { InstallView, LyricsThemesView } from './MusicTools';
+import { SpotifyConnect } from './SpotifyConnect';
 import { emptyStore, type Preferences, type Store, type Track, type PlayerSnapshot } from './types';
 import { usePlayer } from './usePlayer';
 import './style.css';
+import './desktop.css';
 
 function Mini() {
   const [state,setState]=useState<Store>(emptyStore),[p,setP]=useState<PlayerSnapshot>({id:null,playing:false,time:0,duration:0,queue:[],volume:1});
   useEffect(()=>{void window.vybe.call<Store>('state').then(setState);const a=window.vybe.onPlayer(setP);const b=window.vybe.onChanged(()=>void window.vybe.call<Store>('state').then(setState));return()=>{a();b()}},[]);
   const t=state.tracks.find(t=>t.id===p.id);
-  return <div className="mini-window"><div className="mini-drag"><Brand small/><strong>VYBE mini</strong><button className="icon-btn" onClick={()=>void window.vybe.call('window',{action:'close'})}><X size={16}/></button></div>
+  const theme=readPreferences(state.settings.preferences).theme;
+  const miniStyle={'--bg':theme.bg,'--panel':theme.panel,'--card':theme.card,'--accent':theme.accent,'--text':theme.text,'--muted':theme.muted,'--border':theme.border} as React.CSSProperties;
+  return <div className="mini-window" style={miniStyle}><div className="mini-drag"><Brand small/><strong>VYBE mini</strong><button className="icon-btn" onClick={()=>void window.vybe.call('window',{action:'close'})}><X size={16}/></button></div>
     <div className="mini-body"><Artwork track={t}/><span><strong>{t?.title||'Nothing playing'}</strong><small>{t?.artist||'Local workspace'}</small></span>
       <button className="icon-btn" onClick={()=>void window.vybe.call('action',{action:'toggle'})}>{p.playing?<Pause size={19}/>:<Play size={19}/>}</button><button className="icon-btn" onClick={()=>void window.vybe.call('action',{action:'next'})}><SkipForward size={19}/></button></div></div>
 }
@@ -89,7 +93,7 @@ function App() {
         showLibrary?<LibraryView key={query?'search':page} page={query?'Search results':page} {...libraryProps}/>:
         page==='Home'?<HomeView store={store} prefs={prefs} go={go} addFolder={addFolder} play={player.play}/>:
         page==='Settings'?<SettingsView prefs={prefs} update={update} undo={undo} redo={redo} notify={notify}/>:
-        page==='Spotify'?<SpotifyView prefs={prefs} update={update} notify={notify}/>:
+        page==='Spotify'?<SpotifyConnect prefs={prefs} update={update} notify={notify}/>:
         page==='Install'?<InstallView prefs={prefs} update={update} notify={notify}/>:
         page==='Lyrics & Themes'?<LyricsThemesView prefs={prefs} update={update} notify={notify} store={store} edit={t=>edit(t,true)}/>:
         page==='Equalizer'?<EqualizerView prefs={prefs} update={update} notify={notify}/>:

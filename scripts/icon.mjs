@@ -7,7 +7,7 @@ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const i=y*(size*4+1)+1+x*4,dx=Math.max(44-x,0,x-211),dy=Math.max(44-y,0,y-211);
   const alpha=dx*dx+dy*dy<=44*44?255:0;
   const v=inside(x,y,poly)||inside(x,y,[[101,65],[116,65],[128,86],[140,65],[155,65],[128,112]]);
-  const t=(x+y)/(size*2);raw[i]=v?245:Math.round(155-80*t);raw[i+1]=v?240:Math.round(135-75*t);raw[i+2]=v?255:Math.round(255-65*t);raw[i+3]=alpha;
+  const t=(x+y)/(size*2);raw[i]=v?21:164;raw[i+1]=v?35:223;raw[i+2]=v?26:184;raw[i+3]=alpha;
 }
 const table=Array.from({length:256},(_,n)=>{let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;return c>>>0});
 function chunk(type,data){const tag=Buffer.from(type),all=Buffer.concat([tag,data]);let crc=0xffffffff;for(const b of all)crc=table[(crc^b)&255]^(crc>>>8);const n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE((crc^0xffffffff)>>>0);return Buffer.concat([n,all,c])}

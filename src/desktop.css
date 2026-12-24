@@ -1,0 +1,94 @@
+/* Desktop surfaces use the active theme tokens throughout. */
+.app{font-family:var(--font),"Segoe UI",sans-serif}
+.main{background:var(--bg)}
+.sidebar{background:var(--sidebar)}
+.sidebar-brand{height:64px;padding:0 17px;border-bottom:1px solid var(--border)}
+.brand{font-size:23px;letter-spacing:-1.3px;font-weight:700;gap:9px}
+.brand-mark,.mini-drag .brand-mark{background:var(--accent);color:var(--bg);border:0;border-radius:8px;box-shadow:none}
+.brand-mark{width:32px;height:32px}
+.brand-mark svg{width:27px;height:27px}
+.brand-dot{color:var(--accent)}
+.collapse-btn{border-radius:6px}
+.nav-scroll{padding:10px 10px 14px}
+.nav-caption{font-size:11px;letter-spacing:0;font-weight:600;padding:12px 10px 5px;text-transform:none;color:var(--muted)}
+.nav-scroll>.nav-caption:empty,.nav-scroll>.nav-caption:first-child{display:none}
+.section-caption{padding-top:15px}
+.nav-item{height:30px;gap:10px;border-radius:6px;font-size:13px;font-weight:500;padding:0 10px}
+.nav-item svg{width:17px;height:17px;stroke-width:1.7}
+.nav-item.active{background:color-mix(in srgb,var(--accent) 13%,var(--sidebar));color:var(--text);font-weight:600}
+.nav-item.active i{display:none}
+.sidebar-foot{padding:12px 18px;min-height:55px}
+.local-indicator{width:24px;height:24px;border-radius:7px;background:var(--card)}
+.local-indicator span{width:7px;height:7px;box-shadow:none;background:var(--accent)}
+.toolbar{height:60px;padding:0 16px 0 28px}
+.searchbox{height:34px;border-radius:7px;width:min(390px,48%);background:var(--panel);gap:8px}
+.searchbox svg{width:16px;height:16px}
+.toolbar-right{gap:9px}
+.window-controls button,.mini-toggle{border-radius:6px}
+.home-view,.content-view{padding:27px 30px 40px}
+.view-heading{margin-bottom:22px}
+.view-heading h1{font-size:32px;font-weight:650;letter-spacing:-1.25px;margin:0 0 4px;line-height:1.18}
+.view-heading p{font-size:14px;line-height:1.5}
+.home-heading{margin-bottom:20px}
+.library-welcome{display:flex;align-items:center;gap:16px;padding:20px;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius)}
+.welcome-icon,.resume-art{width:52px;height:52px;flex:none}
+.welcome-icon{display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--accent)}
+.welcome-copy{flex:1;min-width:0}
+.welcome-copy h2,.spotify-account h2{font-size:19px;line-height:1.3;font-weight:620;letter-spacing:-.5px}
+.welcome-copy p,.spotify-account p,.connection-mode small,.connection-details p{color:var(--muted);font-size:13px;line-height:1.5}
+.home-section{margin-top:25px}
+.section-head{margin-bottom:11px;align-items:center}
+.section-head h2{font-size:20px;font-weight:620;letter-spacing:-.55px}
+.overline,.eyebrow{font-size:11px;letter-spacing:.3px;font-weight:600;text-transform:none}
+.collections{gap:9px}
+.collection{height:69px;padding:11px 13px;gap:10px;border-radius:var(--radius);background:var(--panel)}
+.collection:after,.collection-arrow{display:none}
+.collection-orbit,.c1 .collection-orbit,.c2 .collection-orbit,.c3 .collection-orbit{width:35px;height:35px;border:0;border-radius:7px;background:var(--card);color:var(--accent);box-shadow:none}
+.collection-orbit svg{width:19px;height:19px;stroke-width:1.7}
+.collection-label strong{font-size:14px;font-weight:600;letter-spacing:0}
+.collection-label small{font-size:11px}
+.collection:hover,.track-card:hover{transform:none;border-color:color-mix(in srgb,var(--accent) 45%,var(--border))}
+.empty-strip{min-height:65px;padding:12px 15px;background:var(--panel);gap:12px}
+.empty-icon{width:34px;height:34px;border-radius:7px;background:var(--card);border-color:var(--border)}
+.empty-icon svg{width:18px;height:18px}
+.empty-strip strong{font-size:13px;font-weight:600}
+.primary,.secondary{border-radius:7px;min-height:34px;font-size:13px;font-weight:600;padding:7px 13px}
+.primary{color:#14231a;background:var(--accent)}
+.secondary{background:var(--panel);border:1px solid var(--border)}
+.setting-panel{border-radius:var(--radius);background:var(--panel);padding:18px}
+.setting-panel h3{font-weight:620;letter-spacing:-.3px}
+.player-bar{background:var(--panel);box-shadow:none;border-top:1px solid var(--border)}
+.play-btn{background:var(--text);color:var(--bg)}
+.artwork{background:var(--card);border-radius:7px}
+.track-card{border-radius:var(--radius);background:var(--panel)}
+.text-link{font-weight:600}
+.spotify-page{max-width:1000px;margin-left:0}
+.connection-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--border);padding:0 0 18px;margin-bottom:18px}
+.connection-mode strong,.connection-mode small{display:block}
+.connection-mode strong,.spotify-option strong{font-size:14px;font-weight:620}
+.segmented{display:flex;gap:2px;padding:3px;background:var(--panel);border:1px solid var(--border);border-radius:8px}
+.segmented button{padding:5px 11px;border-radius:5px;color:var(--muted);font-size:12px;font-weight:600}
+.segmented button.active{background:var(--card);color:var(--text)}
+.spotify-account{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);overflow:hidden}
+.spotify-account-head{display:flex;align-items:center;gap:12px;padding:18px}
+.spotify-symbol{display:grid;place-items:center;width:42px;height:42px;background:color-mix(in srgb,var(--accent) 15%,var(--card));color:var(--accent);border-radius:9px}
+.connection-status{display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.connection-status i{width:7px;height:7px;background:var(--muted);border-radius:50%}
+.connection-status.connected i{background:var(--accent)}
+.spotify-option{border-top:1px solid var(--border);padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.spotify-option strong{display:flex;align-items:center;gap:8px}
+.spotify-option strong svg{color:var(--muted)}
+.spotify-option p{margin-top:4px;max-width:510px}
+.connection-hint{padding:0 18px 16px;color:var(--muted);font-size:12px}
+.connection-details{margin-top:16px;color:var(--muted);font-size:13px}
+.connection-details summary{cursor:pointer;color:var(--text);font-weight:600;padding:8px 0}
+.connection-details p{margin:4px 0 10px}
+.redirect-code{display:block;background:var(--card);padding:9px;border-radius:6px;font-size:12px;overflow-wrap:anywhere;margin-bottom:10px}
+.mini-window{background:var(--panel);color:var(--text);border-color:var(--border)}
+.mini-drag{color:var(--muted)}
+@media(max-width:800px){
+  .home-view,.content-view{padding:20px}
+  .spotify-option{align-items:flex-start;flex-direction:column;gap:10px}
+  .library-welcome{flex-wrap:wrap}
+  .connection-mode{flex-wrap:wrap}
+}

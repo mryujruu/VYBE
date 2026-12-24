@@ -12,8 +12,8 @@ export function Sidebar({page,go,prefs,update,count}:{page:string;go:(p:string)=
       <div className="nav-caption">{!prefs.collapsed&&'WORKSPACE'}</div>
       {prefs.nav.filter(n=>!prefs.hidden.includes(n)).map((n,i)=>{
         const Icon=icons[n]||CircleDot;
-        const section=!prefs.collapsed&&((n==='Your Library')||(n==='Listening Statistics')||(n==='Settings'));
-        return <div key={n}>{section&&<div className="nav-caption section-caption">{n==='Your Library'?'COLLECTION':n==='Settings'?'PREFERENCES':'STUDIO'}</div>}
+        const section=!prefs.collapsed&&['Your Library','Listening Statistics','Lyrics & Themes','Settings'].includes(n);
+        return <div key={n}>{section&&<div className="nav-caption section-caption">{n==='Your Library'?'Collection':n==='Settings'?'Preferences':n==='Lyrics & Themes'?'Music tools':'Studio'}</div>}
           <button className={'nav-item '+(page===n?'active':'')} title={n} onClick={()=>go(n)}><Icon size={19} strokeWidth={1.75}/>{!prefs.collapsed&&<span>{n}</span>}{page===n&&!prefs.collapsed&&<i/>}</button>
         </div>;
       })}

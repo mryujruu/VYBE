@@ -7,24 +7,6 @@ export function Brand({small=false}:{small?:boolean}) {return <div className={'b
 export function Artwork({track,className=''}:{track?:Track;className?:string}) {
   return <div className={'artwork '+className}>{artUrl(track)?<img src={artUrl(track)} alt="" loading="lazy"/>:<Disc3 size="42%" strokeWidth={1.2}/>}</div>
 }
-export function HeroArt() {return <svg className="hero-art" viewBox="0 0 510 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#e5ddff"/><stop offset=".16" stopColor="#9583ff"/><stop offset=".32" stopColor="#332264"/><stop offset=".48" stopColor="#b5a4ff"/><stop offset=".59" stopColor="#4c3687"/><stop offset=".79" stopColor="#17102e"/><stop offset="1" stopColor="#aa83ff"/></linearGradient>
-    <radialGradient id="vinyl"><stop stopColor="#252044"/><stop offset=".25" stopColor="#17132f"/><stop offset=".7" stopColor="#302253"/><stop offset="1" stopColor="#18122f"/></radialGradient>
-    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#c8b7ff" stopOpacity=".75"/><stop offset=".5" stopColor="#8872ff" stopOpacity="0"/><stop offset="1" stopColor="#fdabff" stopOpacity=".4"/></linearGradient>
-    <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
-  </defs>
-  <ellipse cx="300" cy="242" rx="174" ry="24" fill="#08061b" opacity=".7" filter="url(#shadow)"/>
-  <g transform="translate(292 134) rotate(-23) scale(1 .74)">
-    <circle r="153" fill="url(#metal)"/><circle r="147" fill="url(#vinyl)" stroke="#aa94ff" strokeWidth="1.2"/>
-    {Array.from({length:35},(_,i)=><circle key={i} r={49+i*2.75} fill="none" stroke={i%3===0?'#a58cff':'#7160a6'} strokeOpacity={i%3===0?.31:.18} strokeWidth=".8"/>)}
-    <path d="M0 0 -132 -65 A147 147 0 0 1 -46 -139Z M0 0 118 87 A147 147 0 0 1 46 139Z" fill="url(#shine)" opacity=".85"/>
-    <circle r="42" fill="url(#metal)" stroke="#c1afff" strokeWidth="1"/><circle r="32" fill="#7560ce"/><circle r="24" fill="none" stroke="#c8b9ff" strokeOpacity=".6" strokeWidth="1"/>
-    <circle r="7" fill="#16102c" stroke="#d4c5ff" strokeWidth="2"/>
-  </g>
-  <path d="M88 226C147 270 335 264 444 181S490 61 443 52" stroke="#ae93ff" strokeOpacity=".46" fill="none" strokeWidth="1.2"/>
-  <circle cx="443" cy="52" r="3" fill="#ddceff"/><circle cx="90" cy="226" r="2.5" fill="#b7a5ff"/>
-</svg>}
 const collectionIcons=[Music2,Disc3,Mic2,Heart,ListMusic];
 export function CollectionCard({name,count,index,onClick}:{name:string;count:number;index:number;onClick:()=>void}) {
   const Icon=collectionIcons[index%collectionIcons.length];
