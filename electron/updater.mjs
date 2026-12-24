@@ -27,7 +27,7 @@ export async function checkRelease(current,token='') {
   if(!r.ok)throw Error('GitHub release check failed ('+r.status+')');
   const release=await r.json(),version=String(release.tag_name||'').replace(/^v/,'');
   const newer=compareVersions(version,current)>0;
-  const installer=(release.assets||[]).find(a=>a.name==='VYBE Setup '+version+'.exe');
+  const installer=(release.assets||[]).find(a=>a.name==='VYBE-Setup-'+version+'.exe');
   const sums=(release.assets||[]).find(a=>a.name==='SHA256SUMS.txt');
   return {version,newer,url:release.html_url,ready:!!installer&&!!sums,installer:installer?{id:installer.id,name:installer.name,size:installer.size}:null,sums:sums?.id||null};
 }
@@ -36,7 +36,7 @@ export async function fileHash(file) {
   for await(const chunk of createReadStream(file))h.update(chunk);return h.digest('hex');
 }
 export async function downloadInstaller(release,token,dir) {
-  if(!release.newer||!release.ready||!/^\d+\.\d+\.\d+$/.test(release.version)||release.installer?.name!=='VYBE Setup '+release.version+'.exe')throw Error('Release assets are not ready');
+  if(!release.newer||!release.ready||!/^\d+\.\d+\.\d+$/.test(release.version)||release.installer?.name!=='VYBE-Setup-'+release.version+'.exe')throw Error('Release assets are not ready');
   if(release.installer.size>600*1024*1024)throw Error('Installer is too large');
   const sums=await asset(release.sums,token,20000);
   const text=await sums.text();if(text.length>16384)throw Error('Invalid checksum manifest');

@@ -37,8 +37,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          $files = @(Get-ChildItem release -Filter '*.exe' -File | Where-Object { $_.Name -match '^VYBE (Setup )?\d+\.\d+\.\d+\.exe$' })
-          if ($files.Count -ne 2) { throw "Expected installer and portable executable" }
+          $version = $env:RELEASE_TAG.Substring(1)
+          $setup = Join-Path release "VYBE Setup $version.exe"
+          $portable = Join-Path release "VYBE $version.exe"
+          if (!(Test-Path -LiteralPath $setup) -or !(Test-Path -LiteralPath $portable)) { throw "Expected installer and portable executable" }
+          Move-Item -LiteralPath $setup -Destination (Join-Path release "VYBE-Setup-$version.exe")
+          Move-Item -LiteralPath $portable -Destination (Join-Path release "VYBE-Portable-$version.exe")
+          $files = @(Get-ChildItem release -Filter '*.exe' -File | Where-Object { $_.Name -match '^VYBE-(Setup|Portable)-\d+\.\d+\.\d+\.exe$' })
+          if ($files.Count -ne 2) { throw "Expected two release assets" }
           $lines = @($files | Sort-Object Name | ForEach-Object { "$( (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() )  $($_.Name)" })
           $manifest = Join-Path (Resolve-Path release).Path 'SHA256SUMS.txt'
           [System.IO.File]::WriteAllText($manifest, ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Use stable, GitHub-safe release asset names so update downloads match the checksum manifest.
+
 ## 0.2.0
 
 - Added application update checks, verified installer downloads and an explicit install action in Settings Studio → Updates.

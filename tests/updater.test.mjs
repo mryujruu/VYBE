@@ -9,7 +9,7 @@ test('release versions compare numerically and reject malformed tags',()=>{
 });
 test('checksum manifest requires an exact installer name',async()=>{
   const hash='a'.repeat(64);
-  assert.equal(checksumFor(hash+'  VYBE Setup 0.2.0.exe\n','VYBE Setup 0.2.0.exe'),hash);
+  assert.equal(checksumFor(hash+'  VYBE-Setup-0.2.1.exe\n','VYBE-Setup-0.2.1.exe'),hash);
   assert.throws(()=>checksumFor(hash+'  other.exe','VYBE Setup 0.2.0.exe'));
   await assert.rejects(downloadInstaller({newer:true,ready:false},'','unused'));
 });
