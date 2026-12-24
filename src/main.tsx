@@ -7,7 +7,8 @@ import { PlayerBar } from './PlayerBar';
 import { HomeView, LibraryView, TrackList } from './LibraryView';
 import { EqualizerView, SettingsView, VisualizerView } from './Studio';
 import { NowPlaying } from './NowPlaying';
-import { defaults, readPreferences } from './themes';
+import { defaults, readPreferences, validTheme } from './themes';
+import { InstallView, LyricsThemesView, SpotifyView } from './MusicTools';
 import { emptyStore, type Preferences, type Store, type Track, type PlayerSnapshot } from './types';
 import { usePlayer } from './usePlayer';
 import './style.css';
@@ -56,7 +57,7 @@ function App() {
   const favorite=(t:Track)=>void call('favorite',{id:t.id,value:!t.favorite});
   const openPlaylist=(id:number)=>{setPlaylistId(id);setPage('Playlist detail');setQuery('')};
   const newPlaylist=()=>{setFormName('');setDialog('playlist')};
-  const edit=(t:Track,lyrics=false)=>{setSelected(t);setFormValues(lyrics?{lyrics:t.lyrics}:{title:t.title,artist:t.artist,album:t.album,albumArtist:t.albumArtist,genre:t.genre,composer:t.composer,mood:t.mood});setDialog(lyrics?'lyrics':'edit');setMenu(null)};
+  const edit=(t:Track,lyrics=false)=>{setSelected(t);setFormValues(lyrics?{lyrics:t.lyrics}:{title:t.title,artist:t.artist,album:t.album,albumArtist:t.albumArtist,genre:t.genre,composer:t.composer,mood:t.mood,copyright:t.copyright||''});setDialog(lyrics?'lyrics':'edit');setMenu(null)};
   const menuOpen=(t:Track,x:number,y:number)=>{setSelected(t);setMenu({t,x:Math.min(x,window.innerWidth-205),y:Math.min(y,window.innerHeight-240)})};
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
@@ -74,7 +75,8 @@ function App() {
       if(e.key==='Escape')setMenu(null);
     };window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key);
   },[dialog,update]);
-  const style={'--bg':prefs.theme.bg,'--panel':prefs.theme.panel,'--sidebar':prefs.theme.sidebar,'--card':prefs.theme.card,'--accent':prefs.theme.accent,'--text':prefs.theme.text,'--muted':prefs.theme.muted,'--border':prefs.theme.border,'--radius':prefs.theme.radius+'px','--space':prefs.theme.spacing+'px','--sidebar-width':(prefs.collapsed?68:prefs.sidebarWidth)+'px','--player-height':prefs.playerHeight+'px','--font':prefs.font,'--heading-font':prefs.headingFont,'--font-size':prefs.fontSize+'px','--letter':prefs.letterSpacing+'px','--line':prefs.lineHeight,'--weight':prefs.weight,'--motion':(prefs.reducedMotion?0:prefs.motion)+'ms','--blur':prefs.theme.blur+'px'} as React.CSSProperties;
+  const activeTheme=validTheme(player.track?.trackTheme)?player.track.trackTheme:prefs.theme;
+  const style={'--bg':activeTheme.bg,'--panel':activeTheme.panel,'--sidebar':activeTheme.sidebar,'--card':activeTheme.card,'--accent':activeTheme.accent,'--text':activeTheme.text,'--muted':activeTheme.muted,'--border':activeTheme.border,'--radius':activeTheme.radius+'px','--space':activeTheme.spacing+'px','--sidebar-width':(prefs.collapsed?68:prefs.sidebarWidth)+'px','--player-height':prefs.playerHeight+'px','--font':prefs.font,'--heading-font':prefs.headingFont,'--font-size':prefs.fontSize+'px','--letter':prefs.letterSpacing+'px','--line':prefs.lineHeight,'--weight':prefs.weight,'--motion':(prefs.reducedMotion?0:prefs.motion)+'ms','--blur':activeTheme.blur+'px'} as React.CSSProperties;
   const playlist=store.playlists.find(p=>p.id===playlistId);
   const libraryProps={store,query,play:player.play,favorite,menu:menuOpen,addFolder,newPlaylist,openPlaylist};
   const showLibrary=!!query||['Your Library','Songs','Albums','Artists','Genres','Favorites','Recently Played'].includes(page);
@@ -87,6 +89,9 @@ function App() {
         showLibrary?<LibraryView key={query?'search':page} page={query?'Search results':page} {...libraryProps}/>:
         page==='Home'?<HomeView store={store} prefs={prefs} go={go} addFolder={addFolder} play={player.play}/>:
         page==='Settings'?<SettingsView prefs={prefs} update={update} undo={undo} redo={redo} notify={notify}/>:
+        page==='Spotify'?<SpotifyView prefs={prefs} update={update} notify={notify}/>:
+        page==='Install'?<InstallView prefs={prefs} update={update} notify={notify}/>:
+        page==='Lyrics & Themes'?<LyricsThemesView prefs={prefs} update={update} notify={notify} store={store} edit={t=>edit(t,true)}/>:
         page==='Equalizer'?<EqualizerView prefs={prefs} update={update} notify={notify}/>:
         page==='Visualizers'?<VisualizerView prefs={prefs} update={update} engine={player.engine}/>:
         page==='Folders'?<div className="content-view"><div className="view-heading"><div className="overline">LOCAL SOURCES</div><h1>Folders</h1><p>Manage the folders VYBE watches for music.</p></div><div className="setting-row"><button className="primary" onClick={addFolder}><FolderPlus size={17}/> Add folder</button><button className="secondary" onClick={()=>void call<{errors:string[]}[]>('rescan').then(r=>r&&notify(r.some(x=>x.errors.length)?'Scan finished with errors':'Library is up to date'))}>Refresh library</button></div>
@@ -111,9 +116,9 @@ function App() {
     <PlayerBar player={player} prefs={prefs} update={update} expand={()=>setDialog('now')} queueOpen={()=>setDialog('queue')}/>
     {scan&&<div className="scan-pill">{scan}</div>}{toast&&<div className="toast" role="status">{toast}</div>}
     {menu&&<div className="context-menu" style={{left:Math.max(4,menu.x),top:Math.max(4,menu.y)}} onClick={e=>e.stopPropagation()}>
-      {[['Play next',()=>player.addQueue(menu.t.id,true)],['Add to queue',()=>player.addQueue(menu.t.id)],['Add to playlist',()=>{setSelected(menu.t);setDialog('addPlaylist')}],['Edit metadata',()=>edit(menu.t)],['Change artwork',()=>void call('artwork',{id:menu.t.id})]].map(([label,fn])=><button key={label as string} onClick={()=>{(fn as ()=>void)();setMenu(null)}}>{label as string}</button>)}
+      {[['Play next',()=>player.addQueue(menu.t.id,true)],['Add to queue',()=>player.addQueue(menu.t.id)],['Add to playlist',()=>{setSelected(menu.t);setDialog('addPlaylist')}],['Edit metadata',()=>edit(menu.t)],['Edit lyrics',()=>edit(menu.t,true)],['Change artwork',()=>void call('artwork',{id:menu.t.id})],['Download local copy',()=>void call<boolean>('saveCopy',{id:menu.t.id}).then(r=>r&&notify('Local copy saved'))]].map(([label,fn])=><button key={label as string} onClick={()=>{(fn as ()=>void)();setMenu(null)}}>{label as string}</button>)}
     </div>}
-    {(dialog==='now'||dialog==='queue')&&<NowPlaying player={player} prefs={prefs} store={store} queueOnly={dialog==='queue'} close={()=>setDialog('')} editLyrics={()=>player.track&&edit(player.track,true)}/>}
+    {(dialog==='now'||dialog==='queue')&&<NowPlaying player={player} prefs={prefs} store={store} queueOnly={dialog==='queue'} close={()=>setDialog('')} editLyrics={()=>player.track&&edit(player.track,true)} download={()=>player.track&&void call<boolean>('saveCopy',{id:player.track.id}).then(r=>r&&notify('Local copy saved'))}/>}
     {(dialog==='playlist'||dialog==='rename')&&<Modal title={dialog==='playlist'?'Create playlist':'Rename playlist'} onClose={()=>setDialog('')}><form onSubmit={e=>{e.preventDefault();void call('playlist',{id:dialog==='rename'?playlist?.id:undefined,name:formName,trackIds:dialog==='rename'?playlist?.trackIds:[]}).then(r=>{if(r){setDialog('');if(dialog==='playlist')go('Playlists')}})}}><input autoFocus value={formName} onChange={e=>setFormName(e.target.value)} placeholder="Playlist name" required/><button className="primary" type="submit">Save playlist</button></form></Modal>}
     {(dialog==='edit'||dialog==='lyrics')&&selected&&<Modal title={dialog==='lyrics'?'Edit lyrics':'Edit track metadata'} onClose={()=>setDialog('')}><form onSubmit={e=>{e.preventDefault();void call('edit',{id:selected.id,values:formValues}).then(r=>r&&setDialog(''))}}>
       {Object.entries(formValues).map(([k,v])=><label className="setting-field" key={k}>{k}{k==='lyrics'?<textarea rows={10} value={v} onChange={e=>setFormValues({...formValues,[k]:e.target.value})}/>:<input value={v} onChange={e=>setFormValues({...formValues,[k]:e.target.value})}/>}</label>)}

@@ -2,6 +2,7 @@ import { promises as fs, watch } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { parseFile } from 'music-metadata';
+import { sidecarLyrics } from './extras.mjs';
 
 const extensions = new Set(['.mp3','.flac','.wav','.aac','.m4a','.ogg','.opus','.aif','.aiff']);
 export const isAudio = p => extensions.has(path.extname(p).toLowerCase());
@@ -28,6 +29,8 @@ export async function scanRoot(db, root, cacheDir, notify = ()=>{}) {
         const stat = await fs.stat(file); const old = existing.get(file);
         if (old && old.size === stat.size && old.mtime === stat.mtimeMs) {
           db.prepare('UPDATE tracks SET missing=0 WHERE id=?').run(old.id);
+          const row=db.prepare('SELECT lyrics FROM tracks WHERE id=?').get(old.id);
+          if(!row.lyrics){const lyrics=await sidecarLyrics(file);if(lyrics)db.prepare('UPDATE tracks SET lyrics=? WHERE id=?').run(lyrics,old.id)}
         } else {
           let meta;
           try { meta = await parseFile(file, {duration:true, skipCovers:false}); }
@@ -39,7 +42,8 @@ export async function scanRoot(db, root, cacheDir, notify = ()=>{}) {
             art = hash + ext;
             await fs.writeFile(path.join(cacheDir, art), picture.data, {flag:'w'});
           }
-          upsert.run(file,root,stat.size,stat.mtimeMs,c.title || path.basename(file,path.extname(file)),c.artist || '',c.album || '',c.albumartist || '',(c.genre || []).join(', '),c.year || null,c.track?.no || null,c.disk?.no || null,(c.composer || []).join(', '),lyricText(c),art,meta.format.duration || 0,c.replaygain_track_gain?.dB ?? null,Date.now());
+          const lyrics=lyricText(c)||await sidecarLyrics(file);
+          upsert.run(file,root,stat.size,stat.mtimeMs,c.title || path.basename(file,path.extname(file)),c.artist || '',c.album || '',c.albumartist || '',(c.genre || []).join(', '),c.year || null,c.track?.no || null,c.disk?.no || null,(c.composer || []).join(', '),lyrics,art,meta.format.duration || 0,c.replaygain_track_gain?.dB ?? null,Date.now());
           changed++;
         }
       } catch(e) { errors.push(`${entry.name}: ${e.message}`); }

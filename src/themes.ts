@@ -20,7 +20,7 @@ const variants:Record<string,Partial<Theme>> = {
   'Lavender Dream':{bg:'#211b30',panel:'#302641',sidebar:'#271e37',card:'#403251',accent:'#d5b4ff',border:'#504160'}
 };
 export const themes:Theme[] = [base,...Object.entries(variants).map(([name,v])=>({...base,...v,name}))];
-export const defaults:Preferences = {theme:base,mode:'dark',font:'Segoe UI',headingFont:'Segoe UI',fontSize:14,weight:400,letterSpacing:0,lineHeight:1.45,motion:220,reducedMotion:false,sidebarWidth:232,playerHeight:88,density:16,collapsed:false,nav:NAV,hidden:[],homeSections:HOME,presets:[],eq:Array(10).fill(0),preamp:0,balance:0,crossfade:0,speed:1,volume:0.75,visualizer:'Spectrum',sensitivity:1,artworkStyle:'Standard'};
+export const defaults:Preferences = {theme:base,mode:'dark',font:'Segoe UI',headingFont:'Segoe UI',fontSize:14,weight:400,letterSpacing:0,lineHeight:1.45,motion:220,reducedMotion:false,sidebarWidth:232,playerHeight:88,density:16,collapsed:false,nav:NAV,hidden:[],homeSections:HOME,presets:[],eq:Array(10).fill(0),preamp:0,balance:0,crossfade:0,speed:1,volume:0.75,visualizer:'Spectrum',sensitivity:1,artworkStyle:'Standard',networkMode:'offline',spotifyClientId:''};
 export function readPreferences(raw:unknown):Preferences {
   if (!raw || typeof raw!=='object') return structuredClone(defaults);
   const p={...structuredClone(defaults),...raw} as Preferences;

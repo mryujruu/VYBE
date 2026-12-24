@@ -1,16 +1,17 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, ListMusic, Music2, Pause, Play, SkipBack, SkipForward, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Download, ListMusic, Music2, Pause, Play, SkipBack, SkipForward, Trash2 } from 'lucide-react';
 import { Artwork, Modal, Visualizer } from './components';
 import { parseLyrics } from './lyrics';
 import { formatTime, type Preferences, type Store } from './types';
 import type { usePlayer } from './usePlayer';
 type Player=ReturnType<typeof usePlayer>;
-export function NowPlaying({player:p,prefs,store,close,queueOnly,editLyrics}:{player:Player;prefs:Preferences;store:Store;close:()=>void;queueOnly:boolean;editLyrics:()=>void}) {
+export function NowPlaying({player:p,prefs,store,close,queueOnly,editLyrics,download}:{player:Player;prefs:Preferences;store:Store;close:()=>void;queueOnly:boolean;editLyrics:()=>void;download:()=>void}) {
   const [tab,setTab]=useState(queueOnly?'Queue':'Lyrics');
   const lines=parseLyrics(p.track?.lyrics||'');const current=lines.reduce((a,l,i)=>l.time!==null&&l.time<=p.time?i:a,-1);
   const move=(i:number,d:number)=>p.setQueue(q=>{const a=[...q],j=i+d;if(j>=0&&j<a.length)[a[i],a[j]]=[a[j],a[i]];return a});
   return <Modal title={queueOnly?'Play queue':'Now playing'} onClose={close} wide>
     {!queueOnly&&<div className="now-grid"><div><Artwork track={p.track} className="now-art"/><h2>{p.track?.title||'Nothing playing'}</h2><p>{p.track?.artist||'Select a track from your library'}</p>
+      <button className="secondary" disabled={!p.track} onClick={download}><Download size={16}/> Download local copy</button>
       <div className="transport-buttons"><button className="icon-btn" onClick={p.prev}><SkipBack size={20}/></button><button className="play-btn" onClick={p.toggle}>{p.playing?<Pause size={20}/>:<Play size={20}/>}</button><button className="icon-btn" onClick={()=>p.next()}><SkipForward size={20}/></button></div>
       <div className="progress"><small>{formatTime(p.time)}</small><input type="range" min="0" max={p.duration||1} value={Math.min(p.time,p.duration||1)} onChange={e=>p.seek(Number(e.target.value))}/><small>{formatTime(p.duration)}</small></div>
     </div><div><div className="tabs">{['Lyrics','Queue','Visual'].map(n=><button className={tab===n?'active':''} onClick={()=>setTab(n)} key={n}>{n}</button>)}</div>

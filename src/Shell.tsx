@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Activity, AudioLines, BarChart3, ChevronDown, CircleDot, Clock3, Compass, Disc3, Folder, Heart, Home, Library, ListMusic, ListOrdered, Menu, Mic2, Minus, Music2, PanelLeftClose, Search, Settings2, SlidersHorizontal, Sparkles, Square, X } from 'lucide-react';
 import { Brand } from './components';
+import { Palette, Plug, Package } from 'lucide-react';
 import { NAV, type Preferences } from './types';
 const icons:Record<string,typeof Home>={'Home':Home,'Discover':Compass,'Your Library':Library,'Recently Played':Clock3,'Songs':Music2,'Albums':Disc3,'Artists':Mic2,'Genres':ListOrdered,'Favorites':Heart,'Playlists':ListMusic,'Folders':Folder,'Listening Statistics':BarChart3,'Equalizer':SlidersHorizontal,'Visualizers':AudioLines,'Settings':Settings2};
+Object.assign(icons,{'Lyrics & Themes':Palette,Spotify:Plug,Install:Package});
 export function Sidebar({page,go,prefs,update,count}:{page:string;go:(p:string)=>void;prefs:Preferences;update:(v:Partial<Preferences>)=>void;count:number}) {
   return <aside className="sidebar">
     <div className="sidebar-brand"><Brand small={prefs.collapsed}/><button className="collapse-btn" title={prefs.collapsed?'Expand sidebar':'Collapse sidebar'} onClick={()=>update({collapsed:!prefs.collapsed})}><PanelLeftClose size={17}/></button></div>

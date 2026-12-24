@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, protocol, net, globalShortcut, Tray, Menu, nativeImage } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, protocol, net, globalShortcut, Tray, Menu, nativeImage, safeStorage, shell } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const { Readable } = require('node:stream');
@@ -12,7 +12,7 @@ if (portable) {
   fs.mkdirSync(dir,{recursive:true});app.setPath('userData',dir);
 }
 if (process.env.VYBE_TEST_DATA) app.setPath('userData',process.env.VYBE_TEST_DATA);
-let win, mini, tray, db, stateApi, library, backup, dataDir, cacheDir, scanning = false;
+let win, mini, tray, db, stateApi, library, backup, extras, spotify, dataDir, cacheDir, scanning = false, lyricScan = false;
 const watchers = new Map();
 const send = (channel, data) => { for (const w of [win,mini]) if (w && !w.isDestroyed()) w.webContents.send(channel,data); };
 const changed = () => send('vybe:changed');
@@ -81,6 +81,10 @@ async function init() {
   stateApi=await import('./database.mjs'); library=await import('./library.mjs'); backup=await import('./backup.mjs');
   dataDir=app.getPath('userData'); cacheDir=path.join(dataDir,'artwork');
   db=stateApi.openDatabase(path.join(dataDir,'vybe.sqlite'));
+  extras=await import('./extras.mjs');
+  const isOnline=()=>{try{return JSON.parse(db.prepare("SELECT value FROM settings WHERE key='preferences'").get()?.value||'{}').networkMode==='online'}catch{return false}};
+  const online=()=>{if(!isOnline())throw Error('Switch to online mode in Settings first')};
+  spotify=(await import('./spotify.mjs')).createSpotify({dataDir,safeStorage,openExternal:url=>shell.openExternal(url),isOnline});
   protocol.handle('vybe',serve);
   ipcMain.handle('vybe:call',async (e,op,arg={})=>{
     if(!trusted(e)) throw Error('Untrusted renderer');
@@ -103,9 +107,53 @@ async function init() {
       case 'edit': {
         const id=Number(arg.id); const old=db.prepare('SELECT data FROM track_edits WHERE trackId=?').get(id);
         const data=old?JSON.parse(old.data):{};
-        for(const k of ['title','artist','album','albumArtist','genre','composer','lyrics','mood','year','trackNo','discNo']) if(k in (arg.values||{})) data[k]=typeof arg.values[k]==='number'?arg.values[k]:String(arg.values[k]).slice(0,200000);
+        for(const k of ['title','artist','album','albumArtist','genre','composer','lyrics','mood','copyright','year','trackNo','discNo']) if(k in (arg.values||{})) data[k]=typeof arg.values[k]==='number'?arg.values[k]:String(arg.values[k]).slice(0,200000);
         db.prepare('INSERT INTO track_edits VALUES(?,?) ON CONFLICT(trackId) DO UPDATE SET data=excluded.data').run(id,JSON.stringify(data)); changed();return true;
       }
+      case 'trackTheme': {
+        if(arg.theme!==null&&!extras.validTheme(arg.theme))throw Error('Invalid theme');
+        extras.saveTrackEdit(db,arg.id,{trackTheme:arg.theme});changed();return true;
+      }
+      case 'installTheme': {
+        let theme;
+        if(arg.url){online();theme=await extras.downloadTheme(arg.url)}
+        else {
+          const r=await dialog.showOpenDialog(win,{properties:['openFile'],filters:[{name:'VYBE themes',extensions:['vybetheme']}]});
+          if(r.canceled)return null;
+          const stat=await fs.promises.stat(r.filePaths[0]);if(stat.size>65536)throw Error('Theme package is too large');
+          theme=extras.parseThemePackage(await fs.promises.readFile(r.filePaths[0],'utf8'));
+        }
+        return theme;
+      }
+      case 'lyricsLookup': {
+        online();
+        if(lyricScan)throw Error('A lyrics lookup is already running');
+        const tracks=stateApi.getState(db).tracks.filter(t=>!t.missing&&!t.lyrics&&t.title&&t.artist&&(!arg.id||t.id===Number(arg.id)));
+        lyricScan=true;let found=0,checked=0;
+        try {
+          for(const t of tracks) {
+            online();const lyrics=await extras.lookupLyrics(t);checked++;
+            const current=stateApi.getState(db).tracks.find(x=>x.id===t.id);
+            if(lyrics&&current&&!current.lyrics){extras.saveTrackEdit(db,t.id,{lyrics});found++}
+            send('vybe:scan',{root:'Lyrics',count:checked,changed:found,errors:0});
+            if(checked<tracks.length)await new Promise(r=>setTimeout(r,400));
+          }
+          return {found,checked};
+        } finally {lyricScan=false;changed();send('vybe:scan',null)}
+      }
+      case 'saveCopy': {
+        const t=db.prepare('SELECT path FROM tracks WHERE id=?').get(Number(arg.id));if(!t)throw Error('Track not found');
+        const r=await dialog.showSaveDialog(win,{defaultPath:path.basename(t.path),title:'Save a copy of your local audio file'});
+        if(r.canceled||!r.filePath)return false;
+        if(path.resolve(r.filePath).toLowerCase()===path.resolve(t.path).toLowerCase())throw Error('Choose a different destination');
+        await fs.promises.copyFile(t.path,r.filePath,fs.constants.COPYFILE_EXCL);return true;
+      }
+      case 'spotifyStatus': return spotify.status();
+      case 'spotifyConnect': return spotify.connect(arg.clientId);
+      case 'spotifyDisconnect': return spotify.disconnect();
+      case 'spotifySaved': return spotify.saved();
+      case 'spotifyDevices': return spotify.devices();
+      case 'spotifyPlay': return spotify.play(arg.uri,arg.device);
       case 'artwork': {
         const r=await dialog.showOpenDialog(win,{filters:[{name:'Images',extensions:['jpg','jpeg','png','webp']}],properties:['openFile']});
         if(r.canceled) return false;

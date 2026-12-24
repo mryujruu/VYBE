@@ -1,5 +1,14 @@
 # VYBE
 
+Copyright © 2026 mryujruu. All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md) for scope and third-party rights.
+
+## Music tools
+
+- **Lyrics & Themes** assigns a palette to each local song and edits lyrics. Embedded lyrics and adjacent .lrc files are read during scanning. In online mode, an explicit lookup can find missing lyrics via LRCLIB. Matches and synchronized lyrics are not guaranteed.
+- **Spotify** connects a developer app using PKCE. Register `http://127.0.0.1:8888/callback` as its redirect URI, enter the public Client ID, switch to online mode, and connect. The app can display saved tracks and request playback on a supported Spotify device. Spotify access rules apply. No Spotify audio is downloaded.
+- **Install** imports validated .vybetheme packages offline or from raw GitHub/Gist HTTPS URLs online. It does not execute code.
+- **Download local copy** in Now Playing and the track menu copies an indexed local file to a location you choose. Only export files you have permission to copy.
+
 VYBE is a local-first Windows music desktop application. It indexes folders in SQLite, streams the original files for playback, and stores edits and preferences in its own data directory.
 
 ## Run
