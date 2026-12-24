@@ -5,6 +5,7 @@ import { Modal, Visualizer } from './components';
 import { type Preferences, type Theme } from './types';
 import type { AudioEngine } from './audio';
 import { frequencies } from './audio';
+import { Updates } from './Updates';
 
 type StudioProps={prefs:Preferences;update:(p:Partial<Preferences>)=>void;undo:()=>void;redo:()=>void;notify:(s:string)=>void};
 export function SettingsView({prefs:p,update,undo,redo,notify}:StudioProps) {
@@ -15,7 +16,8 @@ export function SettingsView({prefs:p,update,undo,redo,notify}:StudioProps) {
   const call=async(op:string,arg:unknown)=>{try{return await window.vybe.call(op,arg)}catch(e){notify(String(e));return null}};
   const move=(n:string,d:number)=>{const a=[...p.nav],i=a.indexOf(n),j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];update({nav:a})};
   return <div className="content-view studio"><div className="view-heading"><div className="overline">PERSONALIZATION</div><h1>Settings studio</h1><p>Shape the look, feel, and behavior of your workspace.</p></div>
-    <div className="tabs">{['Theme','Typography','Motion','Layout','Data'].map(n=><button key={n} className={tab===n?'active':''} onClick={()=>setTab(n)}>{n}</button>)}</div>
+    <div className="tabs">{['Theme','Typography','Motion','Layout','Data','Updates'].map(n=><button key={n} className={tab===n?'active':''} onClick={()=>setTab(n)}>{n}</button>)}</div>
+    {tab==='Updates'&&<Updates notify={notify} prefs={p} update={update}/>}
     <div className="studio-actions"><button className="secondary" onClick={undo}>Undo</button><button className="secondary" onClick={redo}>Redo</button><button className="secondary" onClick={()=>update({...defaults,volume:p.volume})}><RotateCcw size={15}/> Reset</button></div>
     {tab==='Theme'&&<>
       <section className="setting-panel"><h3>Theme library</h3><p>Choose a palette for the entire interface.</p><div className="theme-grid">{[...themes,...p.presets.filter(validTheme)].map((t,i)=><button key={i} className={'theme-tile '+(p.theme.name===t.name?'chosen':'')} onClick={()=>update({theme:t})}><span className="swatches" style={{background:t.bg}}><i style={{background:t.sidebar}}/><i style={{background:t.card}}/><i style={{background:t.accent}}/></span><strong>{t.name}</strong></button>)}</div></section>

@@ -12,7 +12,7 @@ if (portable) {
   fs.mkdirSync(dir,{recursive:true});app.setPath('userData',dir);
 }
 if (process.env.VYBE_TEST_DATA) app.setPath('userData',process.env.VYBE_TEST_DATA);
-let win, mini, tray, db, stateApi, library, backup, extras, spotify, dataDir, cacheDir, scanning = false, lyricScan = false;
+let win, mini, tray, db, stateApi, library, backup, extras, spotify, updater, dataDir, cacheDir, scanning = false, lyricScan = false, checkedRelease=null, downloadedUpdate=null;
 const watchers = new Map();
 const send = (channel, data) => { for (const w of [win,mini]) if (w && !w.isDestroyed()) w.webContents.send(channel,data); };
 const changed = () => send('vybe:changed');
@@ -82,6 +82,10 @@ async function init() {
   dataDir=app.getPath('userData'); cacheDir=path.join(dataDir,'artwork');
   db=stateApi.openDatabase(path.join(dataDir,'vybe.sqlite'));
   extras=await import('./extras.mjs');
+  updater=await import('./updater.mjs');
+  const tokenFile=path.join(dataDir,'github-update-token.bin');
+  let updateToken='';
+  try {if(safeStorage.isEncryptionAvailable())updateToken=safeStorage.decryptString(await fs.promises.readFile(tokenFile))} catch {}
   const isOnline=()=>{try{return JSON.parse(db.prepare("SELECT value FROM settings WHERE key='preferences'").get()?.value||'{}').networkMode==='online'}catch{return false}};
   const online=()=>{if(!isOnline())throw Error('Switch to online mode in Settings first')};
   spotify=(await import('./spotify.mjs')).createSpotify({dataDir,safeStorage,openExternal:url=>shell.openExternal(url),isOnline});
@@ -154,6 +158,24 @@ async function init() {
       case 'spotifySaved': return spotify.saved();
       case 'spotifyDevices': return spotify.devices();
       case 'spotifyPlay': return spotify.play(arg.uri,arg.device);
+      case 'updateStatus': return {hasToken:!!updateToken,version:app.getVersion()};
+      case 'updateToken': {
+        const token=String(arg.token||'').trim();
+        if(!token){updateToken='';await fs.promises.rm(tokenFile,{force:true});return true}
+        if(token.length>512||!safeStorage.isEncryptionAvailable())throw Error('Secure token storage is unavailable');
+        await fs.promises.writeFile(tokenFile,safeStorage.encryptString(token),{mode:0o600});
+        updateToken=token;checkedRelease=null;downloadedUpdate=null;return true;
+      }
+      case 'updateCheck': online();checkedRelease=await updater.checkRelease(app.getVersion(),updateToken);downloadedUpdate=null;return checkedRelease;
+      case 'updateDownload': {
+        online();
+        if(!checkedRelease?.newer||!checkedRelease.ready)throw Error('Check for an available release first');
+        downloadedUpdate=await updater.downloadInstaller(checkedRelease,updateToken,path.join(dataDir,'updates'));return {version:downloadedUpdate.version};
+      }
+      case 'updateInstall': {
+        if(!downloadedUpdate||await updater.fileHash(downloadedUpdate.path)!==downloadedUpdate.sha256)throw Error('Verified installer is unavailable');
+        const result=await shell.openPath(downloadedUpdate.path);if(result)throw Error(result);return true;
+      }
       case 'artwork': {
         const r=await dialog.showOpenDialog(win,{filters:[{name:'Images',extensions:['jpg','jpeg','png','webp']}],properties:['openFile']});
         if(r.canceled) return false;

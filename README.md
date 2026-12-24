@@ -1,5 +1,7 @@
 # VYBE
 
+Current version 0.2.0
+
 Copyright © 2026 mryujruu. All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md) for scope and third-party rights.
 
 ## Music tools
@@ -12,6 +14,18 @@ Copyright © 2026 mryujruu. All rights reserved. See [COPYRIGHT.md](COPYRIGHT.md
 VYBE is a local-first Windows music desktop application. It indexes folders in SQLite, streams the original files for playback, and stores edits and preferences in its own data directory.
 
 ## Run
+
+## Updating
+
+In VYBE, open **Settings Studio → Updates**, switch to Online, and enter a fine-grained GitHub token with read access to this private repository. The token is encrypted using Windows secure storage. Choose **Check for updates**, then download the verified installer and select **Open installer**. Installation requires your approval. Tokens are never included in backups.
+
+For a source checkout, set `GITHUB_TOKEN` or `GH_TOKEN` in your terminal session and run `npm run update`. This checks the latest stable release and downloads a verified installer to `.vybe-updates` when a newer version is available. Use `npm run update -- --check` to check only, or `npm run update -- --install` to also launch the installer on Windows. The command does not update source files.
+
+Checksums detect corrupted or mismatched downloads. The installer is unsigned, so checksums do not establish publisher identity.
+
+## Releases
+
+The Windows release workflow builds the tag's source, runs tests and uploads the NSIS installer, portable executable and `SHA256SUMS.txt` to the matching GitHub release. The tag must match the package version, for example `v0.2.0`. Publishing a release triggers the workflow. To retry an existing release, run **Windows release** manually with its tag. Release builds require GitHub Actions and permission to write release assets.
 
 Install Node.js 22.12 or newer and npm. From this directory run
 

@@ -1,0 +1,47 @@
+name: Windows release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag, such as v0.2.0
+        required: true
+        type: string
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify tag matches package version
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($env:RELEASE_TAG -ne "v$version") { throw "Tag does not match package version" }
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --win nsis portable --publish never
+      - name: Create checksums and upload release assets
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $files = @(Get-ChildItem release -Filter '*.exe' -File | Where-Object { $_.Name -match '^VYBE (Setup )?\d+\.\d+\.\d+\.exe$' })
+          if ($files.Count -ne 2) { throw "Expected installer and portable executable" }
+          $lines = @($files | Sort-Object Name | ForEach-Object { "$( (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower() )  $($_.Name)" })
+          $manifest = Join-Path (Resolve-Path release).Path 'SHA256SUMS.txt'
+          [System.IO.File]::WriteAllText($manifest, ($lines -join "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+          $assets = @($files | ForEach-Object { $_.FullName }) + @($manifest)
+          gh release upload $env:RELEASE_TAG @assets --clobber
+          if ($LASTEXITCODE -ne 0) { throw "Release upload failed" }

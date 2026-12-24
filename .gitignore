@@ -2,6 +2,7 @@ node_modules/
 dist/
 release/
 vybe-data/
+.vybe-updates/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm

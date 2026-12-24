@@ -2,6 +2,9 @@
 
 ## Implemented
 
+- Versioned Windows releases, CI verification, a command-line update checker/downloader and in-app update controls. Updates are checked on request and installers require explicit approval.
+- Per-track themes, sidecar and online lyrics lookup, Spotify account linking, local copies and validated theme installation.
+
 - Windows desktop shell, local SQLite storage, native folder dialogs, incremental scanning, file watching and missing-file tracking.
 - Library list and grid, album/artist/genre browsing, search, favorites, playlist creation and M3U import/export.
 - Local playback, seek, queue, shuffle/repeat, volume, speed, session restoration, crossfade and real ten-band Web Audio equalization.
