@@ -5,6 +5,7 @@ const { Readable } = require('node:stream');
 const { execFile } = require('node:child_process');
 const { promisify } = require('node:util');
 const crypto = require('node:crypto');
+const { isTrustedRendererUrl } = require('./trusted-url.cjs');
 protocol.registerSchemesAsPrivileged([{scheme:'vybe',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,corsEnabled:true}}]);
 const portable = process.argv.includes('--portable') || !!process.env.VYBE_PORTABLE || !!process.env.PORTABLE_EXECUTABLE_DIR;
 if (portable) {
@@ -16,13 +17,13 @@ let win, mini, tray, db, stateApi, library, backup, extras, spotify, updater, da
 const watchers = new Map();
 const send = (channel, data) => { for (const w of [win,mini]) if (w && !w.isDestroyed()) w.webContents.send(channel,data); };
 const changed = () => send('vybe:changed');
-const trusted = e => e.senderFrame && (e.senderFrame.url.startsWith('vybe://app/') || /^http:\/\/127\.0\.0\.1:5173\//.test(e.senderFrame.url));
+const trusted = e => e.senderFrame && isTrustedRendererUrl(e.senderFrame.url, !!process.env.VYBE_DEV);
 function makeWindow(isMini=false) {
   const w = new BrowserWindow({ width:isMini?420:1380,height:isMini?180:900,minWidth:isMini?320:760,minHeight:isMini?120:540,
     frame:false,backgroundColor:'#13121b',show:false,alwaysOnTop:isMini,
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true} });
   w.webContents.setWindowOpenHandler(()=>({action:'deny'}));
-  w.webContents.on('will-navigate',(e,url)=>{if(!url.startsWith('vybe://app/') && !/^http:\/\/127\.0\.0\.1:5173\//.test(url)) e.preventDefault()});
+  w.webContents.on('will-navigate',(e,url)=>{if(!isTrustedRendererUrl(url, !!process.env.VYBE_DEV)) e.preventDefault()});
   w.once('ready-to-show',()=>w.show());
   const base = process.env.VYBE_DEV ? 'http://127.0.0.1:5173/' : 'vybe://app/';
   w.loadURL(base + (isMini?'?mini=1':''));
